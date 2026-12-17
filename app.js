@@ -198,7 +198,7 @@ async function copyText(text) {
   try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
     const ok = document.execCommand('copy'); t.remove(); return ok; } catch { return false; }
 }
-const TILE = ['#E8A63A', '#CF5236', '#9CC167', '#22403A', '#6C8EAD', '#B5838D'];
+const TILE = ['#3F6B57', '#506A92', '#8B6B45', '#6D5A86', '#3D7380', '#8A5757'];   // muted, distinct, white letter
 const tileColor = s => TILE[[...String(s || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % TILE.length];
 const tileHTML = (r, cls) => `<span class="${cls} ph" style="background:${tileColor(r.title)}">${esc((r.title || '?').trim()[0]?.toUpperCase() || '?')}</span>`;
 const thumbHTML = (r, cls = 'thumb') => r.thumb && CLOUD
@@ -326,7 +326,7 @@ async function viewHome() {
         <textarea id="inp" rows="1" placeholder="${ENV.touch ? 'Tap here and paste a link' : 'Paste a link or recipe text'}" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></textarea>
         <div class="field-actions">
           ${canPaste ? `<button class="btn ghost" id="paste">${ICON.paste}<span>Paste</span></button>` : ''}
-          <label class="btn ghost" for="file">${ICON.upload}<span>${CLOUD ? 'Photo' : 'Video or photo'}</span></label>
+          <label class="btn ghost up" for="file" aria-label="${CLOUD ? 'Add a photo' : 'Add a video or photo'}">${ICON.upload}<span>${CLOUD ? 'Photo' : 'Video or photo'}</span></label>
           <button class="btn primary" id="go">Get recipe</button>
         </div>
         <input type="file" id="file" accept="${CLOUD ? 'image/*' : 'video/*,image/*'}" hidden>
@@ -996,7 +996,7 @@ function openCook(start) {
       body = `${s.section ? `<div class="section">${esc(s.section)}</div>` : ''}
         <div class="txt">${stepHTML(r, s.text, scale)}</div>
         ${v ? `<a class="watch" href="${esc(v)}" target="_blank" rel="noopener noreferrer" aria-label="Watch this step">${ICON.play}${mmss(s.t)}</a>` : ''}
-        ${next ? `<div class="next-up"><span>Next</span>${esc(stepPlain(r, next.text, scale))}</div>` : ''}`;
+        ${next ? `<div class="next-up"><span>Next</span><p>${esc(stepPlain(r, next.text, scale))}</p></div>` : ''}`;
       nav = `<button class="btn ghost" data-go="prev">Back</button><button class="btn primary" data-go="next">${idx === n - 1 ? 'Finish' : 'Next'}</button>`;
     }
     el.innerHTML = `
