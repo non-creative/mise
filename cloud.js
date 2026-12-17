@@ -8,6 +8,14 @@
    offline). New links, text and photos go to an inbox the Mac works through — live progress when it's on,
    “waiting for your Mac” when it's off. The Gemini key never leaves the Mac. */
 
+/* Updates: check for a new version whenever the app comes to the front; when one takes over, reload once. */
+function watchUpdates(reg) {
+  const had = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+}
+
 const CLOUD = (() => {
   const forced = (() => { try { return localStorage.getItem('mise.forceCloud') === '1'; } catch { return false; } })();
   if (location.protocol !== 'https:' && !forced) return null;
@@ -324,7 +332,7 @@ const CLOUD = (() => {
     return true;
   }
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(watchUpdates).catch(() => {});
 
   return { api, join, parseCode, disconnect, thumbSrc, macOn, loadState, photo, get paired() { return !!cfg; }, pollMs: () => (macOn() ? 1500 : 15000) };
 })();

@@ -1472,7 +1472,7 @@ async function setupShortcut() {
 /* ================================================================ boot */
 (async function boot() {
   // Older versions registered a service worker; remove it so nothing stale is served.
-  try { (await navigator.serviceWorker?.getRegistrations?.() || []).forEach(r => r.unregister()); } catch {}
+  if (!CLOUD) try { (await navigator.serviceWorker?.getRegistrations?.() || []).forEach(r => r.unregister()); } catch {}
   const p = new URLSearchParams(location.search);
   const incoming = p.get('add') || p.get('url') || (p.get('text') || '').match(/https?:\/\/\S+/)?.[0] || p.get('text');
   if (incoming) {
