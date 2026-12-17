@@ -1,7 +1,7 @@
 'use strict';
 /* Mise anywhere: keeps the app itself on the phone so it opens offline. Data is cached by cloud.js.
    Only used on https (nikhilkunnath.online/mise/); the Mac-served app never registers it. */
-const CACHE = 'mise-shell-v3';
+const CACHE = 'mise-shell-v4';
 const SHELL = ['./', 'index.html', 'app.js', 'cloud.js', 'style.css', 'manifest.webmanifest', 'nosleep.mp4',
   'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });

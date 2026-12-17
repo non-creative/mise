@@ -158,8 +158,9 @@ function stepHTML(r, text, scale) {
 }
 function stepPlain(r, text, scale) { const d = document.createElement('div'); d.innerHTML = stepHTML(r, text, scale); return d.textContent; }
 function stepUses(r, text) { const m = ingMap(r), out = []; for (const [, id] of text.matchAll(/\{([\w-]+)\}/g)) if (m[id] && !out.includes(m[id])) out.push(m[id]); return out; }
+const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };   // links open only http(s)
 function videoLink(r, t) {
-  const u = r.source?.url; if (!u || t == null) return null;
+  const u = safeUrl(r.source?.url); if (!u || t == null) return null;
   try {
     const url = new URL(u);
     if (r.source.youtube || /youtu/.test(url.host)) { url.searchParams.set('t', Math.floor(t) + 's'); return url.toString(); }
@@ -685,8 +686,8 @@ function renderRecipe() {
     r.prep_min && r.cook_min ? `<span>${mins(r.prep_min)} prep · ${mins(r.cook_min)} cook</span>` : '',
     r.cuisine ? `<span>${esc(r.cuisine)}</span>` : '',
     src.kind === 'variant' ? `<span>Your version of <a href="#/r/${esc(src.parent_id)}">${esc(src.parent_title || 'the original')}</a> · “${esc(src.request)}”</span>` :
-    src.url ? `<a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.site || 'Source')}${src.uploader && src.site !== src.uploader ? ' · ' + esc(src.uploader) : ''} ↗</a>` : `<span>${esc(src.site || '')}</span>`,
-    src.blog_url ? `<a href="${esc(src.blog_url)}" target="_blank" rel="noopener noreferrer">Written recipe ↗</a>` : '',
+    safeUrl(src.url) ? `<a href="${esc(safeUrl(src.url))}" target="_blank" rel="noopener noreferrer">${esc(src.site || 'Source')}${src.uploader && src.site !== src.uploader ? ' · ' + esc(src.uploader) : ''} ↗</a>` : `<span>${esc(src.site || '')}</span>`,
+    safeUrl(src.blog_url) ? `<a href="${esc(safeUrl(src.blog_url))}" target="_blank" rel="noopener noreferrer">Written recipe ↗</a>` : '',
   ].filter(Boolean).join('');
   $app.innerHTML = `
     <div class="bar"><button class="icon-btn" data-act="back" aria-label="Back">${ICON.back}</button><div class="title" id="bt"></div>
